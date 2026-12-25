@@ -34,8 +34,8 @@ def test_home_page_renders_concierge_ui() -> None:
     response = client.get("/")
     assert response.status_code == 200
     assert "Zomato Rec" in response.text
-    assert "What are you craving tonight?" in response.text
-    assert "Find matches" in response.text
+    assert "Find restaurants that fit tonight" in response.text
+    assert "Find restaurants" in response.text
     assert "/static/styles.css" in response.text
 
 

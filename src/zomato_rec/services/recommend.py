@@ -30,16 +30,13 @@ logger = logging.getLogger(__name__)
 
 
 def _fallback_explanation(preferences: PreferenceRequest, relaxed: bool) -> str:
-    parts = [
-        f"Matched location '{preferences.location}'",
-        f"budget={preferences.budget.value}",
-        f"min_rating>={preferences.min_rating}",
-    ]
-    if preferences.cuisine:
-        parts.append(f"cuisine~{preferences.cuisine}")
-    text = "; ".join(parts) + "."
+    cuisine = f" It serves {preferences.cuisine}." if preferences.cuisine else ""
+    text = (
+        f"This place is in or near {preferences.location}, fits a {preferences.budget.value} "
+        f"budget, and is rated at least {preferences.min_rating}.{cuisine}"
+    )
     if relaxed:
-        text += " Some filters were relaxed to find matches."
+        text += " Some filters were loosened to find matches."
     return text
 
 
@@ -61,7 +58,7 @@ def _fallback_response(
     summary = None
     if recommendations:
         names = ", ".join(item.restaurant.name for item in recommendations[:3])
-        summary = f"Top matches by rating/cost filters: {names}."
+        summary = f"{names} ranked highest by rating and cost."
     return RecommendationResponse(
         preferences=preferences,
         relaxed_filters=relaxed_filters,
