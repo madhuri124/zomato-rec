@@ -54,6 +54,18 @@
       if (empty && !rows.length) {
         gsapLib.from(empty, { y: 12, autoAlpha: 0, duration: 0.35, delay: 0.12, ease: "power2.out" });
       }
+
+      const gallery = document.querySelectorAll(".food-gallery figure");
+      if (gallery.length) {
+        gsapLib.from(gallery, {
+          y: 14,
+          autoAlpha: 0,
+          duration: 0.34,
+          stagger: 0.06,
+          delay: 0.18,
+          ease: "power2.out",
+        });
+      }
     });
   }
 

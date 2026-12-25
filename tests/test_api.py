@@ -37,6 +37,8 @@ def test_home_page_renders_concierge_ui() -> None:
     assert "Find restaurants that fit tonight" in response.text
     assert "Find restaurants" in response.text
     assert "/static/styles.css" in response.text
+    assert "/static/images/food-6.jpg" in response.text
+    assert "North Indian" in response.text
 
 
 def test_home_form_requires_location() -> None:

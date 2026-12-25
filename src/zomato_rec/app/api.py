@@ -56,12 +56,29 @@ VIBE_OPTIONS = (
     "outdoor seating",
 )
 FOOD_IMAGE_RULES: tuple[tuple[tuple[str, ...], str], ...] = (
-    (("ramen", "japanese", "sushi", "asian"), "food-1.png"),
-    (("italian", "pizza", "cafe", "continental"), "food-2.png"),
+    (("biryani",), "food-8.jpg"),
+    (("south indian", "dosa"), "food-7.jpg"),
+    (("north indian", "mughlai", "kebab"), "food-6.jpg"),
+    (("dessert", "ice cream", "mithai"), "food-10.jpg"),
+    (("cafe", "coffee"), "food-9.jpg"),
+    (("italian", "pizza", "continental"), "food-2.png"),
+    (("ramen", "japanese", "sushi"), "food-1.png"),
     (("vietnamese", "chinese", "thai", "momos"), "food-3.png"),
+    (("asian",), "food-1.png"),
     (("european", "mediterranean", "finger food", "bar"), "food-4.png"),
 )
-FOOD_IMAGES = ("food-1.png", "food-2.png", "food-3.png", "food-4.png", "food-5.png")
+FOOD_IMAGES = (
+    "food-1.png",
+    "food-2.png",
+    "food-3.png",
+    "food-4.png",
+    "food-5.png",
+    "food-6.jpg",
+    "food-7.jpg",
+    "food-8.jpg",
+    "food-9.jpg",
+    "food-10.jpg",
+)
 
 
 def _card_image(cuisines: object, rank: int = 1) -> str:
