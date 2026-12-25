@@ -1,0 +1,457 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Rec — Results &amp; Map Split View</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFC665',
+        'on-primary': '#432C00',
+        'primary-container': '#E5A93C',
+        'on-primary-container': '#281900',
+        'secondary': '#FFB3B2',
+        'on-secondary': '#680013',
+        'secondary-container': '#911525',
+        'on-secondary-container': '#FFDAD9',
+        'accent': '#E2535A',
+        'success': '#6DD58C',
+        'on-success': '#003919',
+        'warning': '#FABC4D',
+        'on-warning': '#432C00',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#121316',
+        'on-background': '#E3E2E6',
+        'surface': '#121316',
+        'surface-dim': '#0D0E11',
+        'surface-bright': '#38393C',
+        'surface-container-lowest': '#0D0E11',
+        'surface-container-low': '#1B1B1F',
+        'surface-container': '#1F1F23',
+        'surface-container-high': '#292A2D',
+        'surface-container-highest': '#343538',
+        'on-surface': '#E3E2E6',
+        'surface-variant': '#392F20',
+        'on-surface-variant': '#D4C4B0',
+        'outline': '#9D8F7C',
+        'outline-variant': '#343538',
+        'inverse-surface': '#E3E2E6',
+        'inverse-on-surface': '#2F3034',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Floating Header (Exact Shell Parity with Home) -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant/40">
+      <div class="max-w-[1440px] mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../ai-discovery-home/AIDiscoveryHome.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-on-surface">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">restaurant</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">Zomato Rec</span>
+          </a>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md">Bengaluru</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary actions" class="flex items-center gap-gutter-md">
+          <a href="../results-map-split/ResultsMapSplitView.html" aria-current="page" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-low text-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Explore Map</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Confirmed booking" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span data-design-text-token="label-lg">My Bookings</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Split View -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin py-gutter-lg flex flex-col gap-gutter-lg">
+
+      <!-- Top Active AI Query & Filter Bar -->
+      <section class="rounded-xl bg-surface-container-low p-gutter-md flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm flex-1 min-w-[280px]">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">auto_awesome</span>
+            <input type="search" value="Rich ramen or wood-fired small plates, solo counter seat, quiet vibe around Indiranagar" aria-label="Refine AI recommendation query" class="w-full bg-transparent border-0 p-0 text-on-surface font-body text-body-lg focus:ring-0">
+          </div>
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+            <span data-design-text-token="label-lg">Refine with AI</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <!-- COMPONENT: chip-input -->
+          <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Counter Seating</span>
+            <button type="button" aria-label="Remove Counter Seating" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-surface-container-high text-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+          <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Quiet &amp; Dimly Lit</span>
+            <button type="button" aria-label="Remove Quiet and Dimly Lit" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-surface-container-high text-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+          <span data-component-id="chip-input" data-component-type="chip" data-component-variant="input" class="inline-flex items-center gap-gutter-xs pl-gutter-md pr-gutter-sm py-gutter-xs rounded-full bg-surface-variant text-on-surface-variant font-label text-label-md">
+            <span data-design-text-token="label-md">Under ₹1,500</span>
+            <button type="button" aria-label="Remove Under 1500" class="inline-flex items-center justify-center w-5 h-5 rounded-full hover:bg-surface-container-high text-on-surface-variant">
+              <span class="material-symbols-outlined text-[14px]" aria-hidden="true">close</span>
+            </button>
+          </span>
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-outline ml-auto tabular-nums">4 matches · Open tonight</span>
+        </div>
+      </section>
+
+      <!-- Split Grid: Left Results List + Right Dark Interactive Map -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Column: Ranked Restaurant List -->
+        <section class="lg:col-span-6 flex flex-col gap-gutter-md" aria-label="Matched restaurants">
+
+          <!-- Result 1 (Selected) -->
+          <article data-pin="naru" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="result-card rounded-xl bg-surface-container p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center ring-2 ring-primary cursor-pointer transition-colors duration-state-change hover:bg-surface-container-high">
+            <div class="sm:col-span-4 h-36 rounded-lg overflow-hidden">
+              <img src="images/image_1.png" alt="Naru Noodle Bar ramen" class="w-full h-full object-cover">
+            </div>
+            <div class="sm:col-span-8 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Naru Noodle Bar</h2>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">98%</span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Shantinagar · 1.8 km · ₹1,300 for two</p>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                AI Pick: 18-seat chef&#39;s counter with charred leek tonkotsu and quiet solo ambiance.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container text-success font-mono text-mono-sm tabular-nums">8:30 PM</span>
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container text-on-surface-variant font-mono text-mono-sm tabular-nums">9:15 PM</span>
+                </div>
+                <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+                  <span data-design-text-token="label-md">Inspect Match</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Result 2 -->
+          <article data-pin="brik" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="result-card rounded-xl bg-surface-container p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center cursor-pointer transition-colors duration-state-change hover:bg-surface-container-high">
+            <div class="sm:col-span-4 h-36 rounded-lg overflow-hidden">
+              <img src="images/image_2.png" alt="Brik Oven Atelier wood-fired pizza" class="w-full h-full object-cover">
+            </div>
+            <div class="sm:col-span-8 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Brik Oven Atelier</h2>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">95%</span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Indiranagar · 0.9 km · ₹1,400 for two</p>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                AI Pick: Corner bar seats facing the wood-fired oven; blistered burrata sourdough.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-success font-mono text-mono-sm tabular-nums">8:15 PM</span>
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-on-surface-variant font-mono text-mono-sm tabular-nums">9:00 PM</span>
+                </div>
+                <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                  <span data-design-text-token="label-md">Inspect Match</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Result 3 -->
+          <article data-pin="pho" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="result-card rounded-xl bg-surface-container p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center cursor-pointer transition-colors duration-state-change hover:bg-surface-container-high">
+            <div class="sm:col-span-4 h-36 rounded-lg overflow-hidden">
+              <img src="images/image_3.png" alt="Phobidden Fruit Vietnamese pho" class="w-full h-full object-cover">
+            </div>
+            <div class="sm:col-span-8 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Phobidden Fruit</h2>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">93%</span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Indiranagar · 1.2 km · ₹1,250 for two</p>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                AI Pick: Lantern-lit courtyard two-tops; 12-hour charred ginger broth under ₹1,500.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-success font-mono text-mono-sm tabular-nums">7:45 PM</span>
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-on-surface-variant font-mono text-mono-sm tabular-nums">8:45 PM</span>
+                </div>
+                <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                  <span data-design-text-token="label-md">Inspect Match</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <!-- Result 4 -->
+          <article data-pin="sly" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="result-card rounded-xl bg-surface-container p-gutter-md grid grid-cols-1 sm:grid-cols-12 gap-gutter-md items-center cursor-pointer transition-colors duration-state-change hover:bg-surface-container-high">
+            <div class="sm:col-span-4 h-36 rounded-lg overflow-hidden">
+              <img src="images/image_4.png" alt="Sly Granny dimly lit dining bar" class="w-full h-full object-cover">
+            </div>
+            <div class="sm:col-span-8 flex flex-col justify-between gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <div class="flex items-center gap-gutter-sm">
+                    <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sly Granny</h2>
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">91%</span>
+                  </div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12th Main · 1.4 km · ₹1,800 for two</p>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                AI Pick: Low-volume vinyl jazz and velvet bar nooks for unhurried small plates.
+              </p>
+              <div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs">
+                <div class="flex items-center gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-success font-mono text-mono-sm tabular-nums">8:30 PM</span>
+                  <span data-design-text-token="mono-sm" class="px-gutter-sm py-gutter-xs rounded-md bg-surface-container-low text-on-surface-variant font-mono text-mono-sm tabular-nums">9:30 PM</span>
+                </div>
+                <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                  <span data-design-text-token="label-md">Inspect Match</span>
+                </a>
+              </div>
+            </div>
+          </article>
+
+        </section>
+
+        <!-- Right Column: Dark Interactive Neighborhood Map -->
+        <aside class="lg:col-span-6 lg:sticky lg:top-28 rounded-xl bg-surface-container-lowest overflow-hidden relative min-h-[640px] flex flex-col justify-between p-gutter-lg">
+          <!-- Stylized Dark Street Grid SVG -->
+          <svg class="absolute inset-0 w-full h-full opacity-35 pointer-events-none" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M0 140 L800 180" stroke="#343538" stroke-width="2"></path>
+            <path d="M0 320 L800 280" stroke="#504535" stroke-width="4"></path>
+            <path d="M0 510 L800 540" stroke="#343538" stroke-width="2"></path>
+            <path d="M180 0 L150 700" stroke="#343538" stroke-width="2"></path>
+            <path d="M410 0 L440 700" stroke="#504535" stroke-width="4"></path>
+            <path d="M620 0 L590 700" stroke="#343538" stroke-width="2"></path>
+            <circle cx="425" cy="300" r="140" stroke="#343538" stroke-width="1.5" stroke-dasharray="6 6"></circle>
+          </svg>
+
+          <!-- Top Map Controls -->
+          <div class="relative z-10 flex items-center justify-between gap-gutter-md">
+            <span class="px-gutter-md py-gutter-xs rounded-full bg-surface-container/95 text-on-surface font-label text-label-md">
+              <span data-design-text-token="label-md">Indiranagar &amp; Shantinagar</span>
+            </span>
+            <div class="flex items-center gap-gutter-xs">
+              <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Center map" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-bright">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">my_location</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Interactive Map Pins -->
+          <div class="relative z-10 flex-1 my-gutter-lg">
+            <button type="button" data-pin-btn="naru" class="map-pin absolute top-[28%] left-[26%] px-gutter-md py-gutter-xs rounded-full bg-primary text-on-primary font-mono text-mono-sm shadow-lg tabular-nums">
+              <span data-design-text-token="mono-sm">98% · Naru</span>
+            </button>
+            <button type="button" data-pin-btn="brik" class="map-pin absolute top-[46%] left-[58%] px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm shadow-lg hover:bg-surface-bright tabular-nums">
+              <span data-design-text-token="mono-sm">95% · Brik Oven</span>
+            </button>
+            <button type="button" data-pin-btn="pho" class="map-pin absolute top-[62%] left-[44%] px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm shadow-lg hover:bg-surface-bright tabular-nums">
+              <span data-design-text-token="mono-sm">93% · Phobidden</span>
+            </button>
+            <button type="button" data-pin-btn="sly" class="map-pin absolute top-[22%] left-[64%] px-gutter-md py-gutter-xs rounded-full bg-surface-container-highest text-on-surface font-mono text-mono-sm shadow-lg hover:bg-surface-bright tabular-nums">
+              <span data-design-text-token="mono-sm">91% · Sly Granny</span>
+            </button>
+          </div>
+
+          <!-- Floating Selected Pin Preview Card -->
+          <div id="map-preview-card" class="relative z-10 rounded-xl bg-surface-container p-gutter-md flex items-center justify-between gap-gutter-md shadow-xl">
+            <div class="flex items-center gap-gutter-md">
+              <img id="preview-img" src="images/image_1.png" alt="Selected restaurant preview" class="w-16 h-16 rounded-lg object-cover shrink-0">
+              <div class="flex flex-col gap-gutter-xs">
+                <div class="flex items-center gap-gutter-sm">
+                  <h3 id="preview-title" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Naru Noodle Bar</h3>
+                  <span id="preview-match" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-primary tabular-nums">98% match</span>
+                </div>
+                <p id="preview-meta" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">2 counter seats left · Next slot 8:30 PM</p>
+              </div>
+            </div>
+            <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="shrink-0 px-gutter-lg py-gutter-sm rounded-full bg-primary text-on-primary font-label text-label-md hover:bg-primary-container">
+              <span data-design-text-token="label-md">Reserve</span>
+            </a>
+          </div>
+        </aside>
+
+      </div>
+    </main>
+  </div>
+
+  <script data-stitch-original-script="27d51c65b2b6c3bb===../../images/naru_ramen_counter.jpg|||ee293dc17b5859ae===../../images/brik_oven_pizza.jpg|||ed5136f725080720===../../images/phobidden_pho.jpg|||ac21b48a0d7676b9===../../images/sly_granny_cocktails.jpg">
+    const pinData = {
+      naru: {
+        title: 'Naru Noodle Bar',
+        match: '98% match',
+        meta: '2 counter seats left · Next slot 8:30 PM',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCBSnHmz0X9OVYHiC5WOQ8ffgjYN-1ePT80gow-T54gQ3KkxUWMVJfFr5Nxi3GRJzUquS6JbOB9MMq0ZW3tTQ8_ukHrWQuAQVh4uB8j4HZAlG8ntzvD8l7FSPN3wG9f-Xoz9B-IEP6KxRveGusG1PM32siYzlA5BPrJMZtr9EkF8kbp1Zc8F-aCPky3WAG3QvIklQkMLRsfAwxUectj6NixucvtW9bHse6yKl4ctjVj0Tzow4Po41C6TzOc0A'
+      },
+      brik: {
+        title: 'Brik Oven Atelier',
+        match: '95% match',
+        meta: 'Corner bar open · Next slot 8:15 PM',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrD1WiMdb6T3cO_uLJXsHLx6G9lgf9WEhT7NAU1mGrGtfRgNvkRb0-Fk3J1QHVSNs6TqjzI9QhRugIIkJVIiMZbu_MYX1v9fbi9qH4q2oDhgz19C1cEJlSUFNFlM4cesXpRiA2UjeGyQmIMkeuFNvNksH-dgtA6UgkTR6T8FE9Wh7W-OkpD5u5oSgS17XoftPYz_-Reifina0nM9DK62ZiF5F_f80c7HlM3stS6yw-JuDL54nakBH4Be9Q'
+      },
+      pho: {
+        title: 'Phobidden Fruit',
+        match: '93% match',
+        meta: 'Courtyard two-top · Next slot 7:45 PM',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrCuCLxWHr59QQn8OhrUVhrn-X6hHYSxeGSn4DwKEmaWCxBPVbCh1fAIA9hYbJZqqYca-NenlqU_YrFwXW5fOVyxggzolvseRbLC6jZTsqR6CKjfEidh2vD1C2GeNIG2SvAXYEt39FQ49V-kbdsuhbQ6dt2IV8tqMpX5RLnX5i9VcKgq_xMPE_nD65l6w71ypLzuPr-jz93iE0dQQTTbWXm5TZRBVvOUBN5GFoLRzByMm0EoQ4_zPw'
+      },
+      sly: {
+        title: 'Sly Granny',
+        match: '91% match',
+        meta: 'Velvet bar nook · Next slot 8:30 PM',
+        img: 'https://lh3.googleusercontent.com/aida/ALJJyrAnMw1KFc98WWNKgRXOTrRbQrM8-Z9yXZwTzeWD8BZyYvDH8Ec2srKMyyi6yTynGfMJXJrMDmEFZs7D3ihJsDznrPdenYmCrX02-V6_8b3qXVE9BWPdfmmdUpY3V0vH2DGU5ExuACNBgu03ff11eJ2jueFhXAhJ-bWoSMqAaqFABaEnCQXgFZCqD0aeQun1u7GfYjjIDDxmlQbZB7sLLoc0m39zfF5xQSn40lujz3Ent7jg54FJknEwOcaDaZE'
+      }
+    };
+
+    function selectPin(key) {
+      const data = pinData[key];
+      if (!data) return;
+      document.getElementById('preview-title').textContent = data.title;
+      document.getElementById('preview-match').textContent = data.match;
+      document.getElementById('preview-meta').textContent = data.meta;
+      document.getElementById('preview-img').src = data.img;
+
+      document.querySelectorAll('.map-pin').forEach((btn) => {
+        if (btn.dataset.pinBtn === key) {
+          btn.classList.remove('bg-surface-container-highest', 'text-on-surface');
+          btn.classList.add('bg-primary', 'text-on-primary');
+        } else {
+          btn.classList.remove('bg-primary', 'text-on-primary');
+          btn.classList.add('bg-surface-container-highest', 'text-on-surface');
+        }
+      });
+
+      document.querySelectorAll('.result-card').forEach((card) => {
+        if (card.dataset.pin === key) {
+          card.classList.add('ring-2', 'ring-primary', 'bg-surface-container-high');
+          card.classList.remove('bg-surface-container');
+        } else {
+          card.classList.remove('ring-2', 'ring-primary', 'bg-surface-container-high');
+          card.classList.add('bg-surface-container');
+        }
+      });
+    }
+
+    document.querySelectorAll('.map-pin').forEach((btn) => {
+      btn.addEventListener('click', () => selectPin(btn.dataset.pinBtn));
+    });
+    document.querySelectorAll('.result-card').forEach((card) => {
+      card.addEventListener('click', () => selectPin(card.dataset.pin));
+    });
+  </script>
+
+
+</body></html>

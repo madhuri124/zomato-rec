@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zomato Rec — AI Dining Concierge</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&family=Lato:wght@400;700&family=Source+Code+Pro:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-left">
+        <a class="brand-lockup" href="/">
+          <span class="brand-mark">
+            <span class="material-symbols-outlined icon-fill" aria-hidden="true">restaurant</span>
+          </span>
+          <span class="brand-name">Zomato Rec</span>
+        </a>
+        <button class="location-chip" id="header-location-chip" type="button">
+          <span class="material-symbols-outlined" aria-hidden="true">location_on</span>
+          <span id="header-location">{{ form.location or "Set location" }}</span>
+        </button>
+      </div>
+      <nav class="header-nav" aria-label="Primary actions">
+        <button class="nav-link is-active" type="button" data-view-btn="discover">Recommendations</button>
+        <button class="nav-link" type="button" data-view-btn="map" {% if not result or not result.recommendations %}disabled{% endif %}>Explore Map</button>
+        <span class="ghost-btn">
+          <span class="status-dot" aria-hidden="true"></span>
+          {% if restaurant_count %}{{ "{:,}".format(restaurant_count) }} places{% else %}Dataset offline{% endif %}
+        </span>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    {% if not llm_ready %}
+    <p class="warn-banner">GROQ_API_KEY is not set. Recommendations will use filter fallback ranking until a key is added.</p>
+    {% endif %}
+
+    <div class="discover-layout">
+      <aside class="concierge-rail">
+        <section class="panel stack-lg">
+          <div>
+            <div class="kicker">
+              <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+              AI Dining Concierge
+            </div>
+            <h1 class="hero-title">What are you craving tonight?</h1>
+            <p class="hero-copy">Tell us the location, cuisine, budget, and vibe. We’ll filter real restaurant data and rank the best fits.</p>
+          </div>
+
+          <form id="prefs-form" class="stack-lg" method="post" action="/">
+            <div class="field">
+              <label class="field-label" for="additional_preferences">Your craving prompt</label>
+              <div class="prompt-box">
+                <span class="material-symbols-outlined" aria-hidden="true">edit_note</span>
+                <textarea id="additional_preferences" name="additional_preferences" rows="3" data-vibe-pool="family-friendly|quiet ambience|quick service|good for groups|outdoor seating" placeholder="Family-friendly Italian, quiet ambience, good for a relaxed dinner">{{ form.additional_preferences }}</textarea>
+              </div>
+            </div>
+
+            <div class="stack">
+              <span class="field-label">Seating &amp; vibe</span>
+              <div class="chip-row">
+                {% for vibe in vibe_options %}
+                <button class="chip {% if vibe.lower() in (form.additional_preferences or '')|lower %}is-selected{% endif %}" type="button" data-chip-group="vibe" data-value="{{ vibe }}" aria-pressed="{{ 'true' if vibe.lower() in (form.additional_preferences or '')|lower else 'false' }}">{{ vibe }}</button>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div class="stack">
+              <span class="field-label">Neighborhood</span>
+              <div class="chip-row">
+                {% for place in location_chips %}
+                <button class="chip {% if form.location == place %}is-selected{% endif %}" type="button" data-chip-group="location" data-value="{{ place }}" aria-pressed="{{ 'true' if form.location == place else 'false' }}">{{ place }}</button>
+                {% endfor %}
+              </div>
+              <label class="sr-only" for="location">Location</label>
+              <input class="text-input" id="location" type="text" name="location" value="{{ form.location }}" placeholder="Bangalore or Indiranagar" required list="location-list" />
+              <datalist id="location-list">
+                {% for item in location_options %}
+                <option value="{{ item }}"></option>
+                {% endfor %}
+              </datalist>
+            </div>
+
+            <div class="stack">
+              <span class="field-label">Budget</span>
+              <div class="chip-row">
+                {% for option in budget_options %}
+                <button class="chip {% if form.budget == option %}is-selected{% endif %}" type="button" data-chip-group="budget" data-value="{{ option }}" aria-pressed="{{ 'true' if form.budget == option else 'false' }}">{{ option }}</button>
+                {% endfor %}
+              </div>
+              <input type="hidden" id="budget" name="budget" value="{{ form.budget }}" />
+              <p class="muted">low ≤ ₹{{ "%.0f"|format(budget_low_max) }} · medium ≤ ₹{{ "%.0f"|format(budget_med_max) }} · high above that, for two</p>
+            </div>
+
+            <div class="stack">
+              <span class="field-label">Cuisine</span>
+              <div class="chip-row">
+                {% for item in cuisine_chips %}
+                <button class="chip {% if form.cuisine == item %}is-selected{% endif %}" type="button" data-chip-group="cuisine" data-value="{{ item }}" aria-pressed="{{ 'true' if form.cuisine == item else 'false' }}">{{ item }}</button>
+                {% endfor %}
+              </div>
+              <label class="sr-only" for="cuisine">Cuisine</label>
+              <input class="text-input" id="cuisine" type="text" name="cuisine" value="{{ form.cuisine }}" placeholder="Italian (leave blank for any)" list="cuisine-list" />
+              <datalist id="cuisine-list">
+                {% for item in cuisine_options %}
+                <option value="{{ item }}"></option>
+                {% endfor %}
+              </datalist>
+            </div>
+
+            <div class="two-col">
+              <div class="field">
+                <label class="field-label" for="min_rating">Minimum rating</label>
+                <input class="number-input" id="min_rating" type="number" name="min_rating" min="0" max="5" step="0.1" value="{{ form.min_rating }}" />
+              </div>
+              <div class="field">
+                <label class="field-label" for="top_k">How many results</label>
+                <input class="number-input" id="top_k" type="number" name="top_k" min="1" max="10" value="{{ form.top_k }}" />
+              </div>
+            </div>
+
+            <label class="checkbox-row">
+              <input type="checkbox" name="skip_llm" value="1" {% if form.skip_llm %}checked{% endif %} />
+              Skip LLM (filter only)
+            </label>
+
+            <div>
+              <button class="cta" type="submit">
+                <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+                Find matches
+              </button>
+              <p class="helper-center">Ranked from the local Zomato dataset</p>
+            </div>
+          </form>
+
+          {% if error %}
+          <p class="error-banner">{{ error }}</p>
+          {% endif %}
+        </section>
+      </aside>
+
+      <section>
+        <div class="results-head">
+          <div>
+            <span class="kicker">Curated for your prompt</span>
+            <h2 class="results-title">
+              {% if result %}Tonight’s ranked picks{% else %}Your matches will land here{% endif %}
+            </h2>
+          </div>
+          {% if result and result.recommendations %}
+          <button class="text-link" type="button" data-view-btn="map">
+            View all on map
+            <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+          </button>
+          {% endif %}
+        </div>
+
+        {% if not result %}
+        <div class="panel empty-panel">
+          <div>
+            <span class="material-symbols-outlined" aria-hidden="true">restaurant</span>
+            <h2>Set a craving, then search</h2>
+            <p class="empty-copy">We’ll show restaurant name, cuisine, rating, estimated cost, and why each place fits.</p>
+          </div>
+        </div>
+        {% else %}
+          <div class="badge-row">
+            {% if result.source == "llm" %}
+            <span class="badge ok">Source: Groq LLM</span>
+            {% else %}
+            <span class="badge warn">Source: filter fallback</span>
+            {% endif %}
+            {% if result.relaxed_filters %}
+            <span class="badge relaxed">Filters relaxed{% if result.relaxed_steps %} ({{ result.relaxed_steps | join(", ") }}){% endif %}</span>
+            {% endif %}
+            {% if result.model %}
+            <span class="badge">{{ result.model }}</span>
+            {% endif %}
+          </div>
+
+          {% if result.summary %}
+          <p class="summary-box">{{ result.summary }}</p>
+          {% endif %}
+
+          {% if result.reason and result.source == "fallback" %}
+          <p class="info-banner">{{ result.reason }}</p>
+          {% endif %}
+
+          {% if not result.recommendations %}
+          <div class="panel empty-panel">
+            <div>
+              <h2>No restaurants matched</h2>
+              <p class="empty-copy">Try a broader location, cuisine, or lower rating.</p>
+            </div>
+          </div>
+          {% else %}
+            {% set featured = result.recommendations[0] %}
+            {% set featured_image = featured.restaurant.cuisines | card_image(featured.rank) %}
+            <article class="featured-card" data-explanation>
+              <div class="featured-media">
+                <img src="/static/images/{{ featured_image }}" alt="Illustrative food photography for {{ featured.restaurant.name }}" />
+                <span class="match-badge">★ {{ "%.1f"|format(featured.restaurant.rating) }}</span>
+              </div>
+              <div class="featured-body">
+                <div>
+                  <div class="featured-top">
+                    <div>
+                      <span class="eyebrow">Top pick · #{{ featured.rank }}</span>
+                      <h3 class="resto-name">{{ featured.restaurant.name }}</h3>
+                      <p class="card-meta">
+                        {{ featured.restaurant.location }}
+                        · {{ featured.restaurant.cuisines | join(", ") if featured.restaurant.cuisines else "Cuisine N/A" }}
+                        {% if featured.restaurant.votes %} · {{ featured.restaurant.votes }} votes{% endif %}
+                      </p>
+                    </div>
+                    <span class="price">
+                      {% if featured.restaurant.approx_cost is not none %}
+                        ₹{{ "%.0f"|format(featured.restaurant.approx_cost) }}
+                      {% else %}
+                        N/A
+                      {% endif %}
+                    </span>
+                  </div>
+                  <p class="card-copy" data-explanation-text>{{ featured.explanation }}</p>
+                </div>
+                <footer class="featured-foot">
+                  <span class="rating-pill">
+                    {% if featured.restaurant.approx_cost is not none %}
+                      ₹{{ "%.0f"|format(featured.restaurant.approx_cost) }} for two
+                    {% else %}
+                      Cost N/A
+                    {% endif %}
+                  </span>
+                  <button class="soft-btn" type="button" data-why-btn>Why it fits</button>
+                </footer>
+              </div>
+            </article>
+
+            {% if result.recommendations | length > 1 %}
+            <div class="card-grid">
+              {% for item in result.recommendations[1:] %}
+              {% set image = item.restaurant.cuisines | card_image(item.rank) %}
+              <article class="resto-card" data-explanation>
+                <div class="card-media">
+                  <img src="/static/images/{{ image }}" alt="Illustrative food photography for {{ item.restaurant.name }}" />
+                  <span class="match-badge">★ {{ "%.1f"|format(item.restaurant.rating) }}</span>
+                </div>
+                <div class="card-body">
+                  <div>
+                    <div class="card-top">
+                      <div>
+                        <h3 class="card-name">{{ item.restaurant.name }}</h3>
+                        <p class="card-meta">
+                          {{ item.restaurant.location }}
+                          · {{ item.restaurant.cuisines | join(", ") if item.restaurant.cuisines else "Cuisine N/A" }}
+                        </p>
+                      </div>
+                      <span class="price">
+                        {% if item.restaurant.approx_cost is not none %}
+                          ₹{{ "%.0f"|format(item.restaurant.approx_cost) }}
+                        {% else %}
+                          N/A
+                        {% endif %}
+                      </span>
+                    </div>
+                    <p class="card-copy" data-explanation-text>{{ item.explanation }}</p>
+                  </div>
+                  <footer class="card-foot">
+                    <span class="rank-pill">#{{ item.rank }} · ★ {{ "%.1f"|format(item.restaurant.rating) }}</span>
+                    <button class="soft-btn" type="button" data-why-btn>Why it fits</button>
+                  </footer>
+                </div>
+              </article>
+              {% endfor %}
+            </div>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      </section>
+    </div>
+
+    <div class="map-layout">
+      <section class="query-bar">
+        <div class="query-top">
+          <div class="query-text">
+            <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+            <span id="map-query">{{ form.additional_preferences or "Ranked restaurant matches" }}</span>
+          </div>
+          <button class="cta" type="button" data-view-btn="discover" style="width:auto;">
+            <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            Refine search
+          </button>
+        </div>
+        <div class="chip-row">
+          <span class="chip is-selected">{{ form.location }}</span>
+          <span class="chip is-selected">{{ form.budget }} budget</span>
+          {% if form.cuisine %}<span class="chip is-selected">{{ form.cuisine }}</span>{% endif %}
+          <span class="chip">rating ≥ {{ form.min_rating }}</span>
+          {% if result %}
+          <span class="query-meta">{{ result.recommendations | length }} matches</span>
+          {% endif %}
+        </div>
+      </section>
+
+      {% if result and result.recommendations %}
+      <div class="split-grid">
+        <section class="result-list" aria-label="Matched restaurants">
+          {% for item in result.recommendations %}
+          {% set image = item.restaurant.cuisines | card_image(item.rank) %}
+          <article
+            class="map-result"
+            data-result-id="{{ item.restaurant.id }}"
+            data-name="{{ item.restaurant.name }}"
+            data-image="/static/images/{{ image }}"
+            data-rating-label="★ {{ '%.1f'|format(item.restaurant.rating) }}"
+            data-meta="{{ item.restaurant.location }} · {% if item.restaurant.approx_cost is not none %}₹{{ '%.0f'|format(item.restaurant.approx_cost) }} for two{% else %}Cost N/A{% endif %}"
+          >
+            <div class="map-thumb">
+              <img src="/static/images/{{ image }}" alt="Illustrative food photography for {{ item.restaurant.name }}" />
+            </div>
+            <div>
+              <div class="card-top">
+                <h2>{{ item.restaurant.name }}</h2>
+                <span class="price">★ {{ "%.1f"|format(item.restaurant.rating) }}</span>
+              </div>
+              <p class="card-meta">
+                {{ item.restaurant.location }}
+                · {{ item.restaurant.cuisines | join(", ") if item.restaurant.cuisines else "Cuisine N/A" }}
+                · {% if item.restaurant.approx_cost is not none %}₹{{ "%.0f"|format(item.restaurant.approx_cost) }} for two{% else %}Cost N/A{% endif %}
+              </p>
+              <p class="card-copy">{{ item.explanation }}</p>
+            </div>
+          </article>
+          {% endfor %}
+        </section>
+
+        <aside class="map-canvas" aria-label="Neighborhood sketch map">
+          <svg class="map-grid" viewBox="0 0 800 700" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M0 140 L800 180" stroke="#343538" stroke-width="2"></path>
+            <path d="M0 320 L800 280" stroke="#504535" stroke-width="4"></path>
+            <path d="M0 510 L800 540" stroke="#343538" stroke-width="2"></path>
+            <path d="M180 0 L150 700" stroke="#343538" stroke-width="2"></path>
+            <path d="M410 0 L440 700" stroke="#504535" stroke-width="4"></path>
+            <path d="M620 0 L590 700" stroke="#343538" stroke-width="2"></path>
+            <circle cx="425" cy="300" r="140" stroke="#343538" stroke-width="1.5" stroke-dasharray="6 6"></circle>
+          </svg>
+          <div class="map-toolbar">
+            <span class="map-label">{{ form.location }}</span>
+            <button class="icon-btn" type="button" data-view-btn="discover" aria-label="Back to recommendations">
+              <span class="material-symbols-outlined" aria-hidden="true">tune</span>
+            </button>
+          </div>
+          <div class="pin-layer">
+            {% for item in result.recommendations %}
+            <button class="map-pin" type="button" data-pin-id="{{ item.restaurant.id }}">
+              ★ {{ "%.1f"|format(item.restaurant.rating) }} · {{ item.restaurant.name }}
+            </button>
+            {% endfor %}
+          </div>
+          <div class="map-preview">
+            <div class="preview-main">
+              <img id="preview-img" class="preview-thumb" src="/static/images/{{ result.recommendations[0].restaurant.cuisines | card_image(result.recommendations[0].rank) }}" alt="Selected restaurant preview" />
+              <div>
+                <div class="card-top">
+                  <h3 class="preview-title" id="preview-title">{{ result.recommendations[0].restaurant.name }}</h3>
+                  <span class="price" id="preview-rating">★ {{ "%.1f"|format(result.recommendations[0].restaurant.rating) }}</span>
+                </div>
+                <p class="card-meta" id="preview-meta">
+                  {{ result.recommendations[0].restaurant.location }}
+                  · {% if result.recommendations[0].restaurant.approx_cost is not none %}₹{{ "%.0f"|format(result.recommendations[0].restaurant.approx_cost) }} for two{% else %}Cost N/A{% endif %}
+                </p>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+      {% else %}
+      <div class="panel empty-panel">
+        <div>
+          <h2>Search first to open the map</h2>
+          <p class="empty-copy">Run a recommendation, then switch to Explore Map.</p>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+
+  <div class="loading-mask" id="loading-mask" hidden>
+    <div class="loading-card">
+      <div class="kicker">
+        <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
+        Ranking restaurants
+      </div>
+      <p class="hero-copy">Filtering the dataset and asking Groq to explain the best fits.</p>
+      <div class="skeleton wide"></div>
+      <div class="skeleton mid"></div>
+      <div class="skeleton short"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

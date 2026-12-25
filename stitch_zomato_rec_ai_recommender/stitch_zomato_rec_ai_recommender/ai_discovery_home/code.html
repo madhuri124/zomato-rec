@@ -1,0 +1,469 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zomato Rec — AI Discovery Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#FFC665',
+        'on-primary': '#432C00',
+        'primary-container': '#E5A93C',
+        'on-primary-container': '#281900',
+        'secondary': '#FFB3B2',
+        'on-secondary': '#680013',
+        'secondary-container': '#911525',
+        'on-secondary-container': '#FFDAD9',
+        'accent': '#E2535A',
+        'success': '#6DD58C',
+        'on-success': '#003919',
+        'warning': '#FABC4D',
+        'on-warning': '#432C00',
+        'error': '#FFB4AB',
+        'on-error': '#690005',
+        'error-container': '#93000A',
+        'on-error-container': '#FFDAD6',
+        'background': '#121316',
+        'on-background': '#E3E2E6',
+        'surface': '#121316',
+        'surface-dim': '#0D0E11',
+        'surface-bright': '#38393C',
+        'surface-container-lowest': '#0D0E11',
+        'surface-container-low': '#1B1B1F',
+        'surface-container': '#1F1F23',
+        'surface-container-high': '#292A2D',
+        'surface-container-highest': '#343538',
+        'on-surface': '#E3E2E6',
+        'surface-variant': '#392F20',
+        'on-surface-variant': '#D4C4B0',
+        'outline': '#9D8F7C',
+        'outline-variant': '#343538',
+        'inverse-surface': '#E3E2E6',
+        'inverse-on-surface': '#2F3034',
+        'scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg': ['34px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-sm': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.25px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,wght@0,500;0,600;1,500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block; width: 1em; height: 1em; line-height: 1 !important;
+      box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Minimal Floating Header -->
+    <header class="sticky top-0 z-30 bg-surface-dim/95 border-b border-outline-variant/40">
+      <div class="max-w-[1440px] mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <div class="flex items-center gap-gutter-md">
+          <a href="../ai-discovery-home/AIDiscoveryHome.html" class="flex items-center gap-gutter-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-full">
+            <span class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-accent text-on-surface">
+              <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">restaurant</span>
+            </span>
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface tracking-tight">Zomato Rec</span>
+          </a>
+
+          <!-- COMPONENT: chip-with-icon -->
+          <button data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">location_on</span>
+            <span data-design-text-token="label-md">Bengaluru</span>
+          </button>
+        </div>
+
+        <nav aria-label="Primary actions" class="flex items-center gap-gutter-md">
+          <a href="../results-map-split/ResultsMapSplitView.html" class="px-gutter-md py-gutter-sm rounded-full text-on-surface-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:text-on-surface hover:bg-surface-container-low">
+            <span data-design-text-token="label-lg">Explore Map</span>
+          </a>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" id="my-bookings-btn" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-surface-container-high text-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <!-- COMPONENT: badge-dot -->
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Confirmed booking" class="inline-block w-2 h-2 rounded-full bg-success"></span>
+            <span data-design-text-token="label-lg">My Bookings</span>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Split Concierge Workspace -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-page-margin pt-gutter-xl pb-24 grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+      <!-- Left Rail: AI Prompt & Guided Multi-Tag Builder -->
+      <aside class="lg:col-span-4 flex flex-col gap-gutter-lg lg:sticky lg:top-28">
+        <section class="rounded-xl bg-surface-container-low p-gutter-lg flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase tracking-wider">AI Dining Concierge</span>
+            </div>
+            <!-- COMPONENT: typography-display -->
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface text-balance">What are you craving tonight?</h1>
+            <!-- COMPONENT: typography-body -->
+            <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">Tell us the dish, seating energy, or neighborhood. We&#39;ll match open tables right now.</p>
+          </div>
+
+          <!-- Natural Language Prompt Box -->
+          <div class="flex flex-col gap-gutter-sm">
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-gutter-xs w-full">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Your craving prompt</span>
+              <div class="flex items-start gap-gutter-sm px-gutter-md py-gutter-md rounded-lg bg-surface-container focus-within:ring-2 focus-within:ring-primary">
+                <span aria-hidden="true" class="material-symbols-outlined text-[20px] text-primary mt-0.5">edit_note</span>
+                <textarea id="ai-prompt-input" rows="3" class="w-full bg-transparent border-0 p-0 text-on-surface placeholder:text-outline focus:ring-0 font-body text-body-md resize-none" placeholder="Smoky broth or wood-fired plates, counter seating, quiet enough to unwind...">Rich ramen or wood-fired small plates, solo counter seat, quiet vibe around Indiranagar under ₹1,500</textarea>
+              </div>
+            </label>
+          </div>
+
+          <!-- Guided Mood & Seating Chips -->
+          <div class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Seating &amp; Vibe</span>
+              <div class="flex flex-wrap gap-gutter-sm" id="vibe-chips">
+                <!-- COMPONENT: chip-filter-selected -->
+                <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-tag="solo counter seat" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary/15 text-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Counter Seating</span>
+                </button>
+                <!-- COMPONENT: chip-filter-selected -->
+                <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-tag="quiet dimly lit vibe" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary/15 text-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Quiet &amp; Dimly Lit</span>
+                </button>
+                <!-- COMPONENT: chip-filter -->
+                <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-tag="courtyard lantern seating" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Courtyard</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Neighborhood &amp; Budget</span>
+              <div class="flex flex-wrap gap-gutter-sm">
+                <!-- COMPONENT: chip-filter-selected -->
+                <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" aria-pressed="true" type="button" data-tag="around Indiranagar" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-primary/15 text-primary font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Indiranagar</span>
+                </button>
+                <!-- COMPONENT: chip-filter -->
+                <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" aria-pressed="false" type="button" data-tag="in Shantinagar" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container-high text-on-surface font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Shantinagar</span>
+                </button>
+                <!-- COMPONENT: chip-action -->
+                <button data-component-id="chip-action" data-component-type="chip" data-component-variant="action" type="button" data-tag="under ₹1,500" class="concierge-chip inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-surface-container text-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change hover:bg-surface-container-high hover:text-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-md">Under ₹1,500</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <div class="pt-gutter-xs flex flex-col gap-gutter-sm">
+            <!-- COMPONENT: button-with-icon -->
+            <a href="../results-map-split/ResultsMapSplitView.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[48px] rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+              <span data-design-text-token="label-lg">Find My Table</span>
+            </a>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-outline text-center">4 high-confidence tables open tonight</span>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Canvas: Curated AI Recommendations -->
+      <section class="lg:col-span-8 flex flex-col gap-gutter-xl">
+
+        <!-- Section Header -->
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-primary uppercase tracking-wider">Curated For Your Prompt</span>
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Tonight&#39;s Counter &amp; Bistro Picks</h2>
+          </div>
+          <a href="../results-map-split/ResultsMapSplitView.html" class="inline-flex items-center gap-gutter-xs text-primary font-label text-label-lg hover:underline">
+            <span data-design-text-token="label-lg">View all on map</span>
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          </a>
+        </div>
+
+        <!-- Featured Top Match Hero Card -->
+        <article data-component-id="card-featured" data-component-type="card" data-component-variant="action" class="rounded-xl bg-surface-container overflow-hidden grid grid-cols-1 md:grid-cols-12 transition-colors duration-surface-enter ease-surface-enter hover:bg-surface-container-high">
+          <div class="md:col-span-6 relative min-h-[260px]">
+            <img src="images/image_1.png" alt="Steaming bowl of tonkotsu ramen at Naru Noodle Bar counter" class="w-full h-full object-cover">
+            <div class="absolute top-4 left-4 flex items-center gap-gutter-xs">
+              <!-- COMPONENT: badge-numeric -->
+              <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="inline-flex items-center px-gutter-md py-gutter-xs rounded-full bg-surface-dim/90 text-primary font-mono text-mono-sm tabular-nums">
+                <span data-design-text-token="mono-sm">98% match</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="md:col-span-6 p-gutter-lg flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="flex items-start justify-between gap-gutter-sm">
+                <div>
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-secondary uppercase tracking-wider">Top Solo Pick</span>
+                  <h3 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Naru Noodle Bar</h3>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Shantinagar · Japanese Ramen · 1.8 km</p>
+                </div>
+                <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">₹1,300</span>
+              </div>
+
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                Intimate 18-seat chef&#39;s counter with 14-hour charred leek tonkotsu broth and zero-rush solo dining energy.
+              </p>
+            </div>
+
+            <footer class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm">
+              <!-- COMPONENT: badge-status -->
+              <span data-component-id="badge-status" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-label text-label-sm">
+                <span data-design-text-token="label-sm">2 counter seats left</span>
+              </span>
+
+              <div class="flex items-center gap-gutter-sm">
+                <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                  <span data-design-text-token="label-md">Why it fits</span>
+                </a>
+                <!-- COMPONENT: button-primary -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" onclick="confirmQuickReserve(this, &#39;Naru Noodle Bar&#39;, &#39;8:30 PM&#39;)" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-sm min-h-[44px] rounded-full bg-primary text-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+                  <span data-design-text-token="label-lg">Reserve 8:30 PM</span>
+                </button>
+              </div>
+            </footer>
+          </div>
+        </article>
+
+        <!-- Secondary 2-Column Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-lg items-stretch">
+
+          <!-- Card 2: Brik Oven Atelier -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-xl bg-surface-container overflow-hidden flex flex-col justify-between transition-colors duration-surface-enter ease-surface-enter hover:bg-surface-container-high">
+            <div>
+              <div class="relative h-48">
+                <img src="images/image_2.png" alt="Wood-fired sourdough pizza with burrata at Brik Oven Atelier" class="w-full h-full object-cover">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="absolute top-3 left-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-dim/90 text-primary font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">95% match</span>
+                </span>
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Brik Oven Atelier</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Indiranagar · Wood-Fired · 0.9 km</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">₹1,400</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Blistered sourdough burrata pies and quiet corner bar seats overlooking 100 Feet Road.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">8:15 PM · 9:00 PM</span>
+              <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                <span data-design-text-token="label-md">View Match</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Card 3: Phobidden Fruit -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-xl bg-surface-container overflow-hidden flex flex-col justify-between transition-colors duration-surface-enter ease-surface-enter hover:bg-surface-container-high">
+            <div>
+              <div class="relative h-48">
+                <img src="images/image_3.png" alt="Aromatic Vietnamese pho in ceramic bowl at Phobidden Fruit" class="w-full h-full object-cover">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="absolute top-3 left-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-dim/90 text-primary font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">93% match</span>
+                </span>
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Phobidden Fruit</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Indiranagar · Vietnamese · 1.2 km</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">₹1,250</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Warm lantern-lit courtyard tables with 12-hour charred ginger pho and crisp lotus stem salad.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">7:45 PM · 8:45 PM</span>
+              <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                <span data-design-text-token="label-md">View Match</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Card 4: Sly Granny -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-xl bg-surface-container overflow-hidden flex flex-col justify-between transition-colors duration-surface-enter ease-surface-enter hover:bg-surface-container-high">
+            <div>
+              <div class="relative h-48">
+                <img src="images/image_4.png" alt="Dimly lit speakeasy dining bar at Sly Granny" class="w-full h-full object-cover">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="absolute top-3 left-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-dim/90 text-primary font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">91% match</span>
+                </span>
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Sly Granny</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">12th Main · European Tapas · 1.4 km</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">₹1,800</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Velvet-lit dining room with smoky miso-glazed eggplant and low-volume vinyl jazz.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">8:30 PM · 9:30 PM</span>
+              <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                <span data-design-text-token="label-md">View Match</span>
+              </a>
+            </footer>
+          </article>
+
+          <!-- Card 5: Toit Brewpub Kitchen -->
+          <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full rounded-xl bg-surface-container overflow-hidden flex flex-col justify-between transition-colors duration-surface-enter ease-surface-enter hover:bg-surface-container-high">
+            <div>
+              <div class="relative h-48">
+                <img src="images/image_5.png" alt="Spiced lamb sliders and craft amber ale at Toit Kitchen" class="w-full h-full object-cover">
+                <span data-component-id="badge-numeric" data-component-type="badge" data-component-variant="numeric" role="status" class="absolute top-3 left-3 inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-dim/90 text-primary font-mono text-mono-sm tabular-nums">
+                  <span data-design-text-token="mono-sm">89% match</span>
+                </span>
+              </div>
+              <div class="p-gutter-lg flex flex-col gap-gutter-sm">
+                <div class="flex items-start justify-between gap-gutter-sm">
+                  <div>
+                    <h3 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Toit Taproom Kitchen</h3>
+                    <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Indiranagar · Gastropub · 0.7 km</p>
+                  </div>
+                  <span data-design-text-token="mono-md" class="font-mono text-mono-md text-primary tabular-nums">₹1,500</span>
+                </div>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant text-pretty">
+                  Mezzanine bar stools away from the main crowd with slow-braised lamb sliders and small-batch ale.
+                </p>
+              </div>
+            </div>
+            <footer class="px-gutter-lg pb-gutter-lg flex items-center justify-between gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-success tabular-nums">8:00 PM · 9:15 PM</span>
+              <a href="../restaurant-ai-detail/RestaurantAIMatchDetail.html" class="px-gutter-md py-gutter-sm rounded-full bg-surface-container-highest text-on-surface font-label text-label-md hover:bg-surface-bright">
+                <span data-design-text-token="label-md">View Match</span>
+              </a>
+            </footer>
+          </article>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- Confirmation Toast -->
+    <div id="booking-toast" hidden class="fixed bottom-6 right-6 z-50 rounded-xl bg-surface-container-highest px-gutter-lg py-gutter-md shadow-xl flex items-center gap-gutter-md">
+      <span class="material-symbols-outlined text-[20px] text-success" aria-hidden="true">check_circle</span>
+      <span id="booking-toast-text" data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Table reserved!</span>
+    </div>
+  </div>
+
+  <script>
+    const promptInput = document.getElementById('ai-prompt-input');
+    document.querySelectorAll('.concierge-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        const isPressed = chip.getAttribute('aria-pressed') === 'true';
+        const next = !isPressed;
+        chip.setAttribute('aria-pressed', String(next));
+        if (next) {
+          chip.classList.remove('bg-surface-container-high', 'bg-surface-container', 'text-on-surface', 'text-on-surface-variant');
+          chip.classList.add('bg-primary', 'text-on-primary');
+        } else {
+          chip.classList.remove('bg-primary', 'text-on-primary');
+          chip.classList.add('bg-surface-container-high', 'text-on-surface');
+        }
+        const activeTags = Array.from(document.querySelectorAll('.concierge-chip[aria-pressed="true"]'))
+          .map((el) => el.dataset.tag)
+          .filter(Boolean);
+        if (activeTags.length > 0 && promptInput) {
+          promptInput.value = 'Rich ramen or wood-fired small plates, ' + activeTags.join(', ');
+        }
+      });
+    });
+
+    function confirmQuickReserve(btn, name, time) {
+      const toast = document.getElementById('booking-toast');
+      const toastText = document.getElementById('booking-toast-text');
+      toastText.textContent = `Confirmed: 1 counter seat at ${name} for ${time}`;
+      toast.hidden = false;
+      btn.querySelector('span').textContent = 'Reserved';
+      setTimeout(() => { toast.hidden = true; }, 3500);
+    }
+  </script>
+
+
+</body></html>

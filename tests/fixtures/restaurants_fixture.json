@@ -1,0 +1,134 @@
+[
+  {
+    "id": "rest_fix_001",
+    "name": "Pasta Palazzo",
+    "location": "Indiranagar",
+    "city": "Bangalore",
+    "cuisines": ["Italian", "Pizza"],
+    "rating": 4.5,
+    "approx_cost": 900.0,
+    "budget_band": "medium",
+    "votes": 1200
+  },
+  {
+    "id": "rest_fix_002",
+    "name": "Dragon Bowl",
+    "location": "Koramangala 5th Block",
+    "city": "Bangalore",
+    "cuisines": ["Chinese", "Thai"],
+    "rating": 4.2,
+    "approx_cost": 700.0,
+    "budget_band": "medium",
+    "votes": 800
+  },
+  {
+    "id": "rest_fix_003",
+    "name": "Budget Bites",
+    "location": "BTM",
+    "city": "Bangalore",
+    "cuisines": ["North Indian", "South Indian"],
+    "rating": 3.8,
+    "approx_cost": 300.0,
+    "budget_band": "low",
+    "votes": 200
+  },
+  {
+    "id": "rest_fix_004",
+    "name": "Skyline Fine Dining",
+    "location": "MG Road",
+    "city": "Bangalore",
+    "cuisines": ["European", "Continental"],
+    "rating": 4.7,
+    "approx_cost": 1800.0,
+    "budget_band": "high",
+    "votes": 1500
+  },
+  {
+    "id": "rest_fix_005",
+    "name": "Cafe Mocha",
+    "location": "Indiranagar",
+    "city": "Bangalore",
+    "cuisines": ["Cafe", "Italian", "Continental"],
+    "rating": 4.0,
+    "approx_cost": 550.0,
+    "budget_band": "medium",
+    "votes": 450
+  },
+  {
+    "id": "rest_fix_006",
+    "name": "Spice Route",
+    "location": "Jayanagar",
+    "city": "Bangalore",
+    "cuisines": ["North Indian", "Mughlai"],
+    "rating": 4.3,
+    "approx_cost": 800.0,
+    "budget_band": "medium",
+    "votes": 980
+  },
+  {
+    "id": "rest_fix_007",
+    "name": "Noodle House",
+    "location": "HSR Layout",
+    "city": "Bangalore",
+    "cuisines": ["Chinese"],
+    "rating": 3.5,
+    "approx_cost": 400.0,
+    "budget_band": "low",
+    "votes": 110
+  },
+  {
+    "id": "rest_fix_008",
+    "name": "Pizza Corner",
+    "location": "Whitefield",
+    "city": "Bangalore",
+    "cuisines": ["Pizza", "Italian", "Fast Food"],
+    "rating": 3.9,
+    "approx_cost": 600.0,
+    "budget_band": "medium",
+    "votes": 300
+  },
+  {
+    "id": "rest_fix_009",
+    "name": "Missing Cost Cafe",
+    "location": "Banashankari",
+    "city": "Bangalore",
+    "cuisines": ["Cafe"],
+    "rating": 4.1,
+    "approx_cost": null,
+    "budget_band": null,
+    "votes": 50
+  },
+  {
+    "id": "rest_fix_010",
+    "name": "Delhi Darbar",
+    "location": "Frazer Town",
+    "city": "Bangalore",
+    "cuisines": ["North Indian"],
+    "rating": 4.4,
+    "approx_cost": 750.0,
+    "budget_band": "medium",
+    "votes": 670
+  },
+  {
+    "id": "rest_fix_011",
+    "name": "Low Rated Hub",
+    "location": "Indiranagar",
+    "city": "Bangalore",
+    "cuisines": ["Italian"],
+    "rating": 2.5,
+    "approx_cost": 500.0,
+    "budget_band": "low",
+    "votes": 20
+  },
+  {
+    "id": "rest_fix_012",
+    "name": "Exact Rating Spot",
+    "location": "Koramangala 5th Block",
+    "city": "Bangalore",
+    "cuisines": ["Italian", "Cafe"],
+    "rating": 4.0,
+    "approx_cost": 650.0,
+    "budget_band": "medium",
+    "votes": 220
+  }
+]

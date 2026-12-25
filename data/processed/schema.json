@@ -1,0 +1,37 @@
+{
+  "dataset_id": "ManikaSaini/zomato-restaurant-recommendation",
+  "default_city": "Bangalore",
+  "row_count": 9647,
+  "output_path": "C:\\Users\\Madhuri\\Documents\\Documents\\AI_Projects\\Zomato_1stproject\\data\\processed\\restaurants.parquet",
+  "budget_thresholds": {
+    "low_max_inclusive": 500.0,
+    "medium_max_inclusive": 1000.0,
+    "rules": {
+      "low": "approx_cost <= 500.0",
+      "medium": "500.0 < approx_cost <= 1000.0",
+      "high": "approx_cost > 1000.0"
+    }
+  },
+  "hf_column_map": {
+    "name": "name",
+    "location": "location",
+    "listed_in(city)": "listed_area",
+    "cuisines": "cuisines_raw",
+    "rate": "rate_raw",
+    "approx_cost(for two people)": "cost_raw",
+    "votes": "votes",
+    "address": "address",
+    "url": "url"
+  },
+  "columns": {
+    "id": "stable hash id",
+    "name": "restaurant name",
+    "location": "locality / area from HF `location`",
+    "city": "city (Bangalore for this dataset)",
+    "cuisines": "list[str] cuisine tokens",
+    "rating": "float 0-5 parsed from HF `rate`",
+    "approx_cost": "float | null cost for two (INR)",
+    "budget_band": "low | medium | high | null",
+    "votes": "int vote count"
+  }
+}
