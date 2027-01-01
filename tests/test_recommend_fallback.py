@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import importlib
+
 from zomato_rec.data.filter import filter_restaurants
 from zomato_rec.llm.client import LLMClient, LLMError
 from zomato_rec.llm.prompts import PROMPT_VERSION
@@ -81,6 +83,15 @@ def test_recommend_bad_json_then_fallback(fixture_frame) -> None:
     result = recommend(prefs, frame=fixture_frame, llm_client=BadJsonClient())
     assert result.source == "fallback"
     assert len(result.recommendations) > 0
+
+
+def test_recommend_missing_key_fallback(monkeypatch, fixture_frame) -> None:
+    recommend_module = importlib.import_module("zomato_rec.services.recommend")
+    monkeypatch.setattr(recommend_module, "get_llm_api_key", lambda: None)
+    result = recommend(_prefs(), frame=fixture_frame)
+    assert result.source == "fallback"
+    assert len(result.recommendations) > 0
+    assert "GROQ_API_KEY" in (result.reason or "")
 
 
 def test_recommend_use_llm_false(fixture_frame) -> None:

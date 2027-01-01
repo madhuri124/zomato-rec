@@ -1,0 +1,16 @@
+.env
+.env.local
+.env*.local
+.venv/
+.pytest_cache/
+.agents/
+.taste-skill/
+stitch_zomato_rec_ai_recommender/
+data/raw/
+tests/
+scripts/
+*.md
+__pycache__/
+*.pyc
+.idea/
+.vscode/

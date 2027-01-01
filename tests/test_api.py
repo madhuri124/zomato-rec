@@ -62,9 +62,23 @@ def test_health_endpoint() -> None:
     body = response.json()
     assert "status" in body
     assert "data_file_present" in body
+    assert "ui_assets_present" in body
     if DATA_PATH.exists():
         assert response.status_code == 200
         assert body["status"] == "ok"
+        assert body["ui_assets_present"] is True
+
+
+def test_static_ui_assets_are_served() -> None:
+    for path in (
+        "/static/styles.css",
+        "/static/app.js",
+        "/static/vendor/gsap.min.js",
+        "/static/images/food-2.png",
+    ):
+        response = client.get(path)
+        assert response.status_code == 200, path
+        assert response.content
 
 
 def test_meta_endpoint() -> None:

@@ -2,7 +2,7 @@
 
 AI-powered restaurant recommendation service (Zomato use case): filter a real restaurant dataset by user preferences, then use **Groq** to rank and explain suggestions.
 
-Docs: [ProblemStatement.md](./ProblemStatement.md) · [architecture.md](./architecture.md) · [implementation-plan.md](./implementation-plan.md) · [edge-case.md](./edge-case.md)
+Docs: [ProblemStatement.md](./ProblemStatement.md) · [architecture.md](./architecture.md) · [implementation-plan.md](./implementation-plan.md) · [deployment-plan.md](./deployment-plan.md) · [edge-case.md](./edge-case.md)
 
 ## Quick start (Windows PowerShell)
 
@@ -10,18 +10,18 @@ Docs: [ProblemStatement.md](./ProblemStatement.md) · [architecture.md](./archit
 cd Zomato_1stproject
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev,api]"
+pip install -e ".[dev,ingest,ui,api]"
 copy .env.example .env
 ```
 
 1. Set `GROQ_API_KEY` in `.env` ([Groq Console](https://console.groq.com/)).
-2. Ingest data once:
+2. Ingest data once (skip if `data/processed/restaurants.parquet` is already present):
 
 ```powershell
 python scripts/ingest.py
 ```
 
-3. Run the **basic web UI**:
+3. Run the **latest web UI**:
 
 ```powershell
 .\scripts\run_api.ps1
@@ -65,12 +65,12 @@ python scripts/recommend_demo.py --location Bangalore --budget medium --cuisine 
 ## Web UI + API (FastAPI)
 
 ```powershell
-uvicorn zomato_rec.app.api:app --reload --app-dir src --host 127.0.0.1 --port 8000
+uvicorn app:app --reload --host 127.0.0.1 --port 8000
 ```
 
 | Method | Path | Description |
 |--------|------|-------------|
-| `GET`/`POST` | `/` | **Basic HTML UI** (form + recommendations) |
+| `GET`/`POST` | `/` | **Latest HTML UI** (form + recommendations) |
 | `GET` | `/health` | Liveness + data/LLM status |
 | `GET` | `/meta` | Sample locations/cuisines + budget thresholds |
 | `POST` | `/recommend` | JSON API → `RecommendationResponse` |
@@ -80,6 +80,22 @@ Example:
 ```powershell
 curl -X POST http://127.0.0.1:8000/recommend -H "Content-Type: application/json" -d "{\"location\":\"Bangalore\",\"budget\":\"medium\",\"cuisine\":\"Italian\",\"min_rating\":4.0,\"top_k\":5}"
 ```
+
+## Deploy on Vercel
+
+The hosted app is the FastAPI UI/API. Streamlit stays local.
+
+1. Keep `data/processed/restaurants.parquet` in Git (already un-ignored).
+2. In the Vercel project, set `GROQ_API_KEY` plus the other values from [`.env.example`](./.env.example). Do not upload `.env`.
+3. Deploy from the repo root:
+
+```powershell
+npx vercel@latest login
+npx vercel@latest deploy
+npx vercel@latest deploy --prod
+```
+
+Vercel loads `app.py`, installs runtime deps from `pyproject.toml`, and serves `/`, `/health`, `/meta`, and `/recommend`. Full steps: [deployment-plan.md](./deployment-plan.md).
 
 ## Tests (offline)
 
@@ -92,15 +108,16 @@ pytest -q
 ## Project layout
 
 ```text
+app.py           # Vercel / uvicorn entrypoint
 src/zomato_rec/
   data/          # ingest, loader, filter
   llm/           # Groq client, prompts, parser
   services/      # recommend orchestrator
-  app/ui.py      # Streamlit UI
-  app/api.py     # Optional FastAPI
+  app/ui.py      # Streamlit UI (local)
+  app/api.py     # FastAPI UI + JSON API
 scripts/         # ingest / filter_demo / recommend_demo / run_ui
 tests/           # unit + API tests + fixtures
-data/processed/  # restaurants.parquet (after ingest)
+data/processed/  # restaurants.parquet (runtime store)
 ```
 
 ## How it works

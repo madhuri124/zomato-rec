@@ -1,5 +1,10 @@
 # Secrets
 .env
+.env.local
+.env*.local
+
+# Vercel
+.vercel
 
 # Python
 __pycache__/
@@ -19,6 +24,7 @@ data/raw/*
 data/processed/*
 !data/processed/.gitkeep
 !data/processed/schema.json
+!data/processed/restaurants.parquet
 
 # IDE / OS
 .idea/

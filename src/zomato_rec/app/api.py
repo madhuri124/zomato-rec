@@ -2,7 +2,7 @@
 FastAPI app: JSON API + basic HTML UI.
 
 Run:
-  uvicorn zomato_rec.app.api:app --reload --app-dir src
+  uvicorn app:app --reload --host 127.0.0.1 --port 8000
   Then open http://127.0.0.1:8000/
 """
 
@@ -230,17 +230,19 @@ def home_search(
 @app.get("/health")
 def health() -> dict[str, Any]:
     data_ok = DATA_PATH.exists()
-    status = "ok" if data_ok else "degraded"
+    ui_ok = TEMPLATES_DIR.is_dir() and STATIC_DIR.is_dir()
+    status = "ok" if data_ok and ui_ok else "degraded"
     payload = {
         "status": status,
         "data_path": str(DATA_PATH.resolve()),
         "data_file_present": data_ok,
+        "ui_assets_present": ui_ok,
         "llm_provider": LLM_PROVIDER,
         "llm_model": LLM_MODEL,
         "llm_key_configured": bool(get_llm_api_key()),
         "prompt_version": PROMPT_VERSION,
     }
-    if not data_ok:
+    if not data_ok or not ui_ok:
         return JSONResponse(status_code=503, content=payload)
     return payload
 

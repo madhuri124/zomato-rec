@@ -7,10 +7,54 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()
+# Never override platform env vars such as Vercel-injected GROQ_API_KEY.
+load_dotenv(override=False)
 
-# Project root: .../Zomato_1stproject
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+
+def _processed_store_rank(path: Path) -> int:
+    """2 if the runtime Parquet file is present, 1 if the folder exists, else 0."""
+    processed = path / "data" / "processed"
+    if (processed / "restaurants.parquet").is_file():
+        return 2
+    if processed.is_dir():
+        return 1
+    return 0
+
+
+def _detect_project_root() -> Path:
+    """Resolve the repo root for src layout, editable installs, and Vercel bundles."""
+    here = Path(__file__).resolve()
+    candidates: list[Path] = []
+
+    # src/zomato_rec/config.py → repo root
+    if len(here.parents) >= 3:
+        candidates.append(here.parents[2])
+    candidates.append(Path.cwd())
+    candidates.extend(here.parents)
+
+    ranked: list[tuple[int, Path]] = []
+    seen: set[Path] = set()
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if resolved in seen:
+            continue
+        seen.add(resolved)
+        ranked.append((_processed_store_rank(resolved), resolved))
+
+    parquet_roots = [path for rank, path in ranked if rank == 2]
+    if parquet_roots:
+        return parquet_roots[0]
+    folder_roots = [path for rank, path in ranked if rank == 1]
+    if folder_roots:
+        return folder_roots[0]
+
+    if len(here.parents) >= 3:
+        return here.parents[2]
+    return Path.cwd()
+
+
+# Project root: .../Zomato_1stproject (or the Vercel function bundle root)
+PROJECT_ROOT = _detect_project_root()
 
 DATA_DIR = PROJECT_ROOT / "data"
 RAW_DIR = DATA_DIR / "raw"
@@ -19,7 +63,16 @@ PROCESSED_DIR = DATA_DIR / "processed"
 DEFAULT_DATA_PATH = PROCESSED_DIR / "restaurants.parquet"
 SCHEMA_PATH = PROCESSED_DIR / "schema.json"
 
-DATA_PATH = Path(os.getenv("DATA_PATH", str(DEFAULT_DATA_PATH)))
+
+def _resolve_data_path() -> Path:
+    raw = os.getenv("DATA_PATH", "").strip()
+    if not raw:
+        return DEFAULT_DATA_PATH
+    path = Path(raw)
+    return path if path.is_absolute() else (PROJECT_ROOT / path)
+
+
+DATA_PATH = _resolve_data_path()
 
 HF_DATASET_ID = os.getenv(
     "HF_DATASET_ID",
