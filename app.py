@@ -1,6 +1,6 @@
 """Vercel / local ASGI entrypoint.
 
-Vercel loads the top-level ``app`` object from this file.
+Vercel looks for a top-level ``app`` in this file.
 Local: ``uvicorn app:app --reload``
 """
 
@@ -14,6 +14,9 @@ SRC = ROOT / "src"
 if SRC.is_dir() and str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-from zomato_rec.app.api import app  # noqa: E402
+from zomato_rec.app.api import app as fastapi_app  # noqa: E402
+
+# Keep a top-level assignment so Vercel AST detection always sees ``app``.
+app = fastapi_app
 
 __all__ = ["app"]

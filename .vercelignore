@@ -9,6 +9,7 @@ stitch_zomato_rec_ai_recommender/
 data/raw/
 tests/
 scripts/
+tests/**
 *.md
 __pycache__/
 *.pyc

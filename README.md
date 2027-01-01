@@ -109,6 +109,7 @@ pytest -q
 
 ```text
 app.py           # Vercel / uvicorn entrypoint
+main.py          # Alternate Vercel FastAPI entrypoint
 src/zomato_rec/
   data/          # ingest, loader, filter
   llm/           # Groq client, prompts, parser

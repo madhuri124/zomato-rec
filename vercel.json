@@ -5,6 +5,11 @@
       "maxDuration": 60,
       "includeFiles": "{data/processed/**,src/**,src/zomato_rec/app/templates/**,src/zomato_rec/app/static/**}",
       "excludeFiles": "{tests/**,scripts/**,.agents/**,.taste-skill/**,stitch_zomato_rec_ai_recommender/**,data/raw/**,**/*.md,**/__pycache__/**}"
+    },
+    "main.py": {
+      "maxDuration": 60,
+      "includeFiles": "{data/processed/**,src/**,src/zomato_rec/app/templates/**,src/zomato_rec/app/static/**}",
+      "excludeFiles": "{tests/**,scripts/**,.agents/**,.taste-skill/**,stitch_zomato_rec_ai_recommender/**,data/raw/**,**/*.md,**/__pycache__/**}"
     }
   }
 }

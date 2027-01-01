@@ -16,6 +16,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_root_entrypoint_exports_fastapi_app() -> None:
     assert isinstance(app, FastAPI)
     assert app.title == "Zomato Rec"
+    source = (ROOT / "app.py").read_text(encoding="utf-8")
+    assert "\napp = " in source
+    main_source = (ROOT / "main.py").read_text(encoding="utf-8")
+    assert "from app import app" in main_source
 
 
 def test_processed_store_resolves_under_project_root() -> None:
